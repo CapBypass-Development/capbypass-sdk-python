@@ -1,11 +1,11 @@
-# CapBypass Python SDK
+# CAPTCHA solver for Python - CapBypass SDK
 
 [![PyPI version](https://img.shields.io/pypi/v/capbypass-sdk.svg)](https://pypi.org/project/capbypass-sdk/)
 [![Python versions](https://img.shields.io/pypi/pyversions/capbypass-sdk.svg)](https://pypi.org/project/capbypass-sdk/)
 [![Downloads](https://pepy.tech/badge/capbypass-sdk)](https://pepy.tech/project/capbypass-sdk)
 [![GitHub stars](https://img.shields.io/github/stars/CapBypass-Development/capbypass-sdk-python.svg)](https://github.com/CapBypass-Development/capbypass-sdk-python)
 
-Official Python SDK for the [CapBypass](https://capbypass.pro) CAPTCHA solving API.
+Python captcha solver for Cloudflare Turnstile, reCAPTCHA v3, reCAPTCHA v3 Enterprise, AWS WAF, GeeTest and CaptchaFox. Official SDK of the [CapBypass captcha solver API](https://capbypass.pro). It works with Requests, Playwright, Selenium and Scrapy.
 
 ## Features
 
@@ -19,11 +19,14 @@ Official Python SDK for the [CapBypass](https://capbypass.pro) CAPTCHA solving A
 
 ## Supported CAPTCHA Types
 
-- reCAPTCHA v2 (normal & invisible)
-- reCAPTCHA v3
-- reCAPTCHA v3 Enterprise
-- AWS WAF CAPTCHA
-- Cloudflare Turnstile
+| CAPTCHA | Task type | Guide |
+|---------|-----------|-------|
+| Cloudflare Turnstile | `TurnstileTaskProxyLess` | [Turnstile solver](https://capbypass.pro/turnstile-solver) |
+| reCAPTCHA v3 | `ReCaptchaV3TaskProxyLess` | [reCAPTCHA solver](https://capbypass.pro/recaptcha-solver) |
+| reCAPTCHA v3 Enterprise | `ReCaptchaV3EnterpriseTaskProxyLess` | [reCAPTCHA solver](https://capbypass.pro/recaptcha-solver) |
+| AWS WAF | `AntiAwsWafTaskProxyLess` | [AWS WAF solver](https://capbypass.pro/aws-waf-solver) |
+| GeeTest v3 and v4 | `GeetestTaskProxyLess` | [GeeTest solver](https://capbypass.pro/geetest-solver) |
+| CaptchaFox | `CaptchaFoxTaskProxyLess` | [CaptchaFox solver](https://capbypass.pro/captchafox-solver) |
 
 ## Installation
 
@@ -40,14 +43,14 @@ from capbypass import CapBypass
 client = CapBypass(api_key="your-api-key")
 # Or use environment variable: export CAPBYPASS_API_KEY="your-key"
 
-# Solve CAPTCHA (auto-polling)
+# Solve Cloudflare Turnstile (auto-polling)
 solution = client.solve({
-    "type": "ReCaptchaV2TaskProxyLess",
-    "websiteURL": "https://example.com",
-    "websiteKey": "6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-"
+    "type": "TurnstileTaskProxyLess",
+    "websiteURL": "https://example.com/login",
+    "websiteKey": "0x4AAAAAAAxxxxxxxxxxxxxx",
 })
 
-print(solution["gRecaptchaResponse"])
+print(solution["token"])
 ```
 
 ## Advanced Usage
@@ -57,9 +60,10 @@ print(solution["gRecaptchaResponse"])
 ```python
 # Create task
 task_id = client.createTask({
-    "type": "ReCaptchaV2TaskProxyLess",
+    "type": "ReCaptchaV3TaskProxyLess",
     "websiteURL": "https://example.com",
-    "websiteKey": "site-key"
+    "websiteKey": "site-key",
+    "pageAction": "login",
 })
 
 # Poll for result. getTaskResult does not wait by itself: wait 1 second after
@@ -127,9 +131,10 @@ Send only the proxy itself: no spaces or other text (a whole line copied from a 
 
 ```python
 solution = client.solve({
-    "type": "ReCaptchaV2Task",
+    "type": "ReCaptchaV3Task",
     "websiteURL": "https://example.com",
-    "websiteKey": "6Le-wvkSAAAAAPBMRTvw0Q4Muexq9bi0DJwx_mJ-",
+    "websiteKey": "site-key",
+    "pageAction": "login",
     "proxy": "http://username:password@proxy.example.com:8080",
 })
 ```
@@ -156,36 +161,22 @@ except TimeoutError:
 
 ## Documentation
 
-### 📚 Core Documentation
-- [Quick Start Guide](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/quickstart/python.md)
-- [Complete API Reference](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/api-reference/python-sdk.md)
-- [Full SDK Documentation](https://capbypass.pro/docs/sdks/python)
-
-### 🔧 Advanced Guides
-- [Proxy Configuration](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/proxy-configuration.md) — HTTP, HTTPS, SOCKS5 proxy support with rotation strategies
-- [Error Handling](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/error-handling.md) — Retry strategies, circuit breakers, production alerting
-- [Performance Optimization](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/performance-optimization.md) — Concurrent solving, connection pooling, token caching
-- [Production Deployment](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/guides/production-deployment.md) — Kubernetes, AWS Lambda, monitoring, security
-
-### 🔄 Migration
-- [Migrating from Capsolver](https://github.com/CapBypass-Development/capbypass-sdks/blob/main/docs/migration/from-capsolver.md) — 100% API compatible, drop-in replacement
+- [Python SDK guide](https://capbypass.pro/docs/sdks/python)
+- [API reference](https://capbypass.pro/docs/api-reference)
+- [Errors and retries](https://capbypass.pro/docs/errors)
+- [Limits and queueing](https://capbypass.pro/docs/limits)
+- [Move from 2Captcha](https://capbypass.pro/2captcha-alternatives#migrate)
+- [Move from CapSolver](https://capbypass.pro/capsolver-alternatives#switch)
 
 ## Examples
 
-### Basic Examples
-See [examples/](examples/) directory for complete runnable examples:
+Set `CAPBYPASS_API_KEY`, then run any file in [examples/](examples/):
 
-- [recaptcha_v2.py](examples/recaptcha_v2.py) - reCAPTCHA v2 solving
-- [recaptcha_v3.py](examples/recaptcha_v3.py) - reCAPTCHA v3 solving
-- [aws_waf.py](examples/aws_waf.py) - AWS WAF CAPTCHA solving
-- [turnstile.py](examples/turnstile.py) - Cloudflare Turnstile solving
-
-### Advanced Examples
-Full integration examples in the [documentation](https://github.com/CapBypass-Development/capbypass-sdks/tree/main/docs/examples):
-- E-commerce checkout automation
-- Social media automation
-- Web scraping with CAPTCHA handling
-- Microservice integration patterns
+- [turnstile_requests.py](examples/turnstile_requests.py) - Turnstile solver with Requests: find the sitekey, solve, submit the form
+- [turnstile_playwright.py](examples/turnstile_playwright.py) - Turnstile solver with Playwright
+- [turnstile.py](examples/turnstile.py) - Turnstile solver, shortest version
+- [recaptcha_v3.py](examples/recaptcha_v3.py) - reCAPTCHA v3 solver
+- [aws_waf.py](examples/aws_waf.py) - AWS WAF solver
 
 ## Development
 

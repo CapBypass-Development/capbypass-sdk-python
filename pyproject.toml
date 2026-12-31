@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "capbypass-sdk"
 version = "1.0.11"
-description = "Official Python SDK for CapBypass CAPTCHA solving API"
+description = "Python captcha solver for Cloudflare Turnstile, reCAPTCHA v3, AWS WAF, GeeTest and CaptchaFox (CapBypass API)"
 readme = "README.md"
 authors = [
     {name = "CapBypass Development", email = "dev@capbypass.dev"}
@@ -24,15 +24,15 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Internet :: WWW/HTTP",
 ]
-keywords = ["captcha", "recaptcha", "aws-waf", "automation", "solver"]
+keywords = ["captcha-solver", "captcha-bypass", "turnstile-solver", "turnstile", "cloudflare", "recaptcha-v3", "recaptcha-solver", "aws-waf", "geetest", "captchafox", "playwright", "selenium"]
 requires-python = ">=3.8"
 dependencies = [
     "requests>=2.31.0",
 ]
 
 [project.urls]
-Homepage = "https://capbypass.dev"
-Documentation = "https://capbypass.dev/docs/sdks/python"
+Homepage = "https://capbypass.pro"
+Documentation = "https://capbypass.pro/docs/sdks/python"
 Repository = "https://github.com/CapBypass-Development/capbypass-sdk-python"
 "Bug Tracker" = "https://github.com/CapBypass-Development/capbypass-sdk-python/issues"
 
